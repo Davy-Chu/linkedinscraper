@@ -13,58 +13,36 @@ async function showJobDetails(jobId) {
     const jobData = await response.json();
 
     updateJobDetails(jobData);
-
-    if ('cover_letter' in jobData) {
-        updateCoverLetter(jobData.cover_letter);
-    } else {
-        updateCoverLetter(null);
-    }
 }
-
-
-
-
-
-function updateCoverLetter(coverLetter) {
-    var coverLetterPane = document.getElementById('cover-letter-pane');
-    // Check if the coverLetterPane exists
-    if (coverLetterPane) {
-        // Check if cover letter exists
-        if (coverLetter === null) {
-            coverLetterPane.innerText = 'No cover letter exists for this job.';
-        } else {
-            coverLetterPane.innerText = coverLetter;
-        }
-    }
-}
-
-
 
 function updateJobDetails(job) {
     var jobDetailsDiv = document.getElementById('job-details');
-    var coverLetterDiv = document.getElementById('bottom-pane'); // Get the cover letter div
     console.log('Updating job details: ' + job.id); // Log the jobId here
-    var html = '<h2 class="job-title">' + job.title + '</h2>';
-    html += '<div class="button-container" style="text-align:center">';
+    var html = '<header><h2 class="job-title">' + job.title + '</h2>';
+    html += '<p class="job-detail">' + job.company + ' &middot; ' + job.location + ' &middot; ' + job.date + '</p></header>';
+    html += '<div class="button-container">';
     html += '<a href="' + job.job_url + '" class="job-button">Go to job</a>';
-    html += '<button class="job-button" onclick="markAsCoverLetter(' + job.id + ')">Cover Letter</button>';
     html += '<button class="job-button" onclick="markAsApplied(' + job.id + ')">Applied</button>';
     html += '<button class="job-button" onclick="markAsRejected(' + job.id + ')">Rejected</button>';
     html += '<button class="job-button" onclick="markAsInterview(' + job.id + ')">Interview</button>';
     html += '<button class="job-button" onclick="hideJob(' + job.id + ')">Hide</button>';
     html += '</div>';
-    html += '<p class="job-detail">' + job.company + ', ' + job.location + '</p>';
-    html += '<p class="job-detail">' + job.date + '</p>';
-    html += '<p class="job-description">' + job.job_description + '</p>';
+    html += '<article class="job-description"></article>';
 
     jobDetailsDiv.innerHTML = html;
-    if (job.cover_letter) {
-        // Update the cover letter div
-        coverLetterDiv.innerHTML = '<p class="job-description">' + job.cover_letter + '</p>';
-    } else {
-        // Clear the cover letter div if no cover letter exists
-        coverLetterDiv.innerHTML = '';
+    const article = jobDetailsDiv.querySelector('article');
+    for (const line of (job.job_description || '').split(/\r?\n/)) {
+        const label = line.trim();
+        if (!label) continue;
+        const heading = /^(job description|what you['\u2019]ll (bring|build)|where you belong|additional information|about SAP|compensation range transparency|pay|what we look for|what we offer|what you[?']ll do|about us|about the role|responsibilities|requirements|qualifications|bonus points|benefits|compensation|salary|who we are|who you are|how to apply)$/i;
+        const isHeading = label.length < 80 && !/^[-?]/.test(label) &&
+            (heading.test(label) || label.endsWith(':') || /^[A-Z][A-Z &-]+$/.test(label));
+        const block = document.createElement(isHeading ? 'h3' : 'p');
+        block.textContent = label;
+        if (/^[-?]\s/.test(label)) block.className = 'bullet';
+        article.appendChild(block);
     }
+
 }
 
 
@@ -77,19 +55,6 @@ function markAsApplied(jobId) {
             if (data.success) {
                 var jobCard = document.querySelector(`.job-item[data-job-id="${jobId}"]`);
                 jobCard.classList.add('job-item-applied');
-            }
-        });
-}
-
-function markAsCoverLetter(jobId) {
-    console.log('Marking job as cover letter: ' + jobId)
-    fetch('/get_CoverLetter/' + jobId, { method: 'POST' })
-        .then(response => response.json())
-        .then(data => {
-            console.log(data);  // Log the response
-            if (data.cover_letter) {
-                // Show the job details again, this will also update the cover letter
-                showJobDetails(jobId);
             }
         });
 }
@@ -150,28 +115,4 @@ function markAsInterview(jobId) {
                 jobCard.classList.add('job-item-interview');
             }
         });
-}
-
-var resizer = document.getElementById('resizer');
-var jobDetails = document.getElementById('job-details');
-var bottomPane = document.getElementById('bottom-pane');
-var originalHeight, originalMouseY;
-
-resizer.addEventListener('mousedown', function(e) {
-    e.preventDefault();
-    originalHeight = jobDetails.getBoundingClientRect().height;
-    originalMouseY = e.pageY;
-    document.addEventListener('mousemove', drag);
-    document.addEventListener('mouseup', stopDrag);
-});
-
-function drag(e) {
-    var delta = e.pageY - originalMouseY;
-    jobDetails.style.height = (originalHeight + delta) + "px";
-    bottomPane.style.height = `calc(100% - ${originalHeight + delta}px - 10px)`;
-}
-
-function stopDrag() {
-    document.removeEventListener('mousemove', drag);
-    document.removeEventListener('mouseup', stopDrag);
 }
