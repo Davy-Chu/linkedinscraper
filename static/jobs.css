@@ -44,3 +44,15 @@ article h3:first-child { margin-top:0 }
  .button-container { padding:9px 0; gap:4px }
  .job-button { padding:6px 8px; font-size:13px }
 }
+
+.list-header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; padding:0 14px 0 20px }
+.list-header h1 { padding-inline:0 }
+#toggle-hidden, .unhide { font:600 13px/1.4 "Segoe UI",sans-serif; color:#304db5; cursor:pointer; border:1px solid #c8d3ec; background:white; border-radius:6px; padding:6px 9px }
+#toggle-hidden:hover, .unhide:hover { background:#eef2ff }
+#toggle-hidden[aria-expanded="true"] { background:#344fcb; color:white; border-color:#344fcb }
+.job-row { position:relative }
+nav:not(.show-hidden) .is-hidden, .job-row:not(.is-hidden) .unhide, .job-button[hidden] { display:none }
+.is-hidden .job-item { background:#e8ecf3; color:#56657c; border-style:dashed }
+.is-hidden .job-item-selected { border-color:#3456d1; background:#dfe6f6 }
+.is-hidden h3 { padding-right:68px }
+.unhide { position:absolute; right:9px; top:8px; padding:4px 8px }

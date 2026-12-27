@@ -42,7 +42,7 @@ def read_pdf(file_path):
 
 @app.route('/')
 def home():
-    jobs = read_jobs_from_db()
+    jobs = read_jobs_from_db(include_hidden=True)
     return render_template('jobs.html', jobs=jobs)
 
 @app.route('/job/<int:job_id>')
@@ -75,6 +75,16 @@ def job_details(job_id):
         return jsonify(job)
     else:
         return jsonify({"error": "Job not found"}), 404
+
+@app.route('/unhide_job/<int:job_id>', methods=['POST'])
+def unhide_job(job_id):
+    with sqlite3.connect(config["db_path"]) as conn:
+        result = conn.execute("UPDATE jobs SET hidden = 0 WHERE id = ?", (job_id,))
+    conn.close()
+    if not result.rowcount:
+        return jsonify(success=False, error="Job not found"), 404
+    return jsonify(success=True)
+
 
 @app.route('/hide_job/<int:job_id>', methods=['POST'])
 def hide_job(job_id):
@@ -244,10 +254,11 @@ def get_CoverLetter(job_id):
     conn.close()
     return jsonify({"cover_letter": response}), 200
 
-def read_jobs_from_db():
+def read_jobs_from_db(include_hidden=False):
     conn = sqlite3.connect(config["db_path"])
-    query = "SELECT * FROM jobs WHERE hidden = 0"
+    query = "SELECT * FROM jobs" if include_hidden else "SELECT * FROM jobs WHERE hidden = 0"
     df = pd.read_sql_query(query, conn)
+    conn.close()
     df = df.sort_values(by='id', ascending=False)
     # df.reset_index(drop=True, inplace=True)
     return df.to_dict('records')

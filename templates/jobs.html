@@ -9,9 +9,13 @@
     <body>
         <main class="row">
             <aside>
+                <div class="list-header">
                 <h1><span class="mark" aria-hidden="true"></span>Saved jobs</h1>
-                <nav aria-label="Saved jobs">
+                <button id="toggle-hidden" aria-controls="saved-jobs" aria-expanded="false">Show hidden jobs</button>
+                </div>
+                <nav id="saved-jobs" aria-label="Saved jobs">
                 {% for job in jobs %}
+                <div class="job-row{% if job.hidden == 1 %} is-hidden{% endif %}">
                 <a class="{% if job.rejected == 1 %}job-item job-item-rejected{% elif job.interview == 1 %}job-item job-item-interview{% elif job.applied == 1 %}job-item job-item-applied{% else %}job-item{% endif %}"  href="#" onclick="event.preventDefault(); showJobDetails('{{ job.id }}')" data-job-id="{{ job.id }}">
                     <div class="job-content">
                         <h3>{{ job.title }}</h3>
@@ -20,6 +24,8 @@
                         <p>{{ job.date }}</p>
                     </div>
                 </a>
+                <button class="unhide" onclick="unhideJob({{ job.id }}, this)" aria-label="Unhide {{ job.title }}">Unhide</button>
+                </div>
                 {% endfor %}
                 </nav>
             </aside>
